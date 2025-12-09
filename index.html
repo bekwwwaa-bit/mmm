@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Adaptive Landing — Flex + Grid</title>
+  <style>
+    :root{
+      --main-color: #007BFF; /* сенің сүйікті түсің */
+      --bg: #f7f9fc;
+      --card-bg: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --radius: 12px;
+      --shadow: 0 6px 18px rgba(2,6,23,0.06);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font-sans);
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.4;
+    }
+
+    /* ---------- Header ---------- */
+    header.header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:16px 20px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+      position:sticky;
+      top:0;
+      z-index:50;
+      backdrop-filter: blur(6px);
+      border-bottom:1px solid rgba(0,0,0,0.04);
+    }
+
+    .logo{
+      font-weight:700;
+      font-size:1.1rem;
+      color:var(--main-color);
+      letter-spacing:0.2px;
+    }
+
+    /* main nav (desktop) */
+    nav.main-nav{
+      display:flex;
+      gap:18px;
+      align-items:center;
+    }
+    nav.main-nav a{
+      text-decoration:none;
+      color:var(--muted);
+      font-weight:600;
+      padding:8px 10px;
+      border-radius:8px;
+    }
+    nav.main-nav a:hover{ color:var(--text); background:rgba(0,123,255,0.07) }
+
+    /* Burger button (mobile) */
+    .burger{
+      display:none;
+      background:none;
+      border:0;
+      cursor:pointer;
+      padding:8px;
+      border-radius:8px;
+      transition:background .2s;
+      margin-left: auto;
+    }
+    .burger:focus{ outline:2px solid rgba(0,123,255,0.2) }
+
+    .burger .bar{
+      display:block;
+      width:22px;
+      height:2px;
+      margin:4px 0;
+      background:var(--text);
+      border-radius:2px;
+      transition: transform .25s ease, opacity .2s ease;
+    }
+    .burger.active .bar:nth-child(1){ transform: translateY(6px) rotate(45deg) }
+    .burger.active .bar:nth-child(2){ opacity:0 }
+    .burger.active .bar:nth-child(3){ transform: translateY(-6px) rotate(-45deg) }
+
+    /* Mobile nav panel (off-canvas) */
+    .mobile-nav{
+      position:fixed;
+      top:0;
+      right:-100%;
+      height:100vh;
+      width:280px;
+      background:linear-gradient(180deg, #fff, #f8fbff);
+      box-shadow: -8px 0 30px rgba(2,6,23,0.08);
+      padding:80px 20px 20px 20px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      transition: right .32s cubic-bezier(.2,.9,.25,1);
+      z-index:40;
+    }
+    .mobile-nav.open{ right:0 }
+
+    .mobile-nav a{
+      text-decoration:none;
+      color:var(--text);
+      padding:12px;
+      border-radius:8px;
+      font-weight:700;
+    }
+    .mobile-nav a:hover{ background:rgba(0,123,255,0.06); color:var(--main-color) }
+
+    /* ---------- Hero ---------- */
+    .hero{
+      height:80vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      text-align:center;
+      padding:40px 20px;
+      color:#fff;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image:
+        linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.45)),
+        url('https://images.unsplash.com/photo-1503264116251-35a269479413?q=80&w=1600&auto=format&fit=crop&s=0b9b3a3a4e8f2a9a');
+      background-size:cover;
+      background-position:center;
+      z-index:0;
+      filter: saturate(1.05) contrast(1.03);
+    }
+    .hero .container{ position:relative; z-index:2; max-width:900px }
+
+    .hero h1{
+      font-size: clamp(1.6rem, 4vw, 3rem);
+      margin:0 0 12px 0;
+      font-weight:800;
+      letter-spacing:-0.6px;
+    }
+    .hero p{ margin:0 0 20px 0; font-weight:600; opacity:0.95 }
+
+    .btn{
+      display:inline-block;
+      background:var(--main-color);
+      color:#fff;
+      padding:12px 20px;
+      font-weight:700;
+      border-radius:10px;
+      border:0;
+      cursor:pointer;
+      box-shadow: 0 8px 22px rgba(0,123,255,0.18);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn:hover{ transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,123,255,0.22) }
+
+    /* ---------- Cards Grid ---------- */
+    .section{
+      padding:48px 20px;
+      max-width:1400px;
+      margin:0 auto;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(6, 1fr); /* 6 карточек в ряд */
+      gap:20px;
+      align-items:stretch;
+    }
+
+    .card{
+      background:var(--card-bg);
+      border-radius: var(--radius);
+      padding:20px;
+      box-shadow: var(--shadow);
+      transition: transform .22s ease, box-shadow .22s ease;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      border:1px solid rgba(2,6,23,0.03);
+    }
+    .card img{
+      width:100%;
+      height:150px;
+      object-fit:cover;
+      border-radius:8px;
+    }
+    .card h3{ margin:0; font-size:1.05rem; color:var(--main-color) }
+    .card p{ margin:0; color:var(--muted); flex:1 }
+
+    .card:hover{
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 18px 50px rgba(2,6,23,0.10);
+      border-color: rgba(0,123,255,0.12);
+    }
+
+    /* ---------- Footer ---------- */
+    footer{
+      padding:28px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:transparent;
+      color:var(--muted);
+    }
+
+    /* ---------- Responsive behavior ---------- */
+    @media (max-width:1200px){
+      .grid{ grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width:900px){
+      nav.main-nav{ display:none }
+      .burger{ display:inline-flex }
+      .grid{ grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width:480px){
+      .grid{ grid-template-columns: 1fr; }
+      header.header{ padding:12px 12px }
+      .mobile-nav{ width:85vw }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header" role="banner">
+    <div class="logo">B&A</div>
+    <nav class="main-nav" role="navigation" aria-label="Main navigation">
+      <a href="#">Home</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mobileNav">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+  </header>
+
+  <!-- off-canvas mobile nav -->
+  <div class="mobile-nav" id="mobileNav" aria-hidden="true">
+    <a href="#">Home</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+    <hr style="opacity:.06;margin:12px 0">
+    <p style="color:var(--muted);font-size:.95rem">Біздің байланыс: example@mail.com</p>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" role="region" aria-label="Hero section">
+    <div class="container">
+      <h1>Welcome to the B&a</h1>
+      <p>Using Flexbox and Grid</p>
+      <button class="btn">Get Started</button>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="section" aria-label="Cards">
+    <div class="grid">
+      <div class="card"><img src="https://i.pinimg.com/736x/7c/ad/52/7cad52e8374f1019480df3385e2ce2af.jpg" alt="Project 1"><h3>Project 1</h3><p>Awesome mobile app project.</p></div>
+      <div class="card"><img src="https://cdn.mos.cms.futurecdn.net/aLbmdwiZjE4AiL2GCao73B-1200-80.jpeg" alt="Project 2"><h3>Project 2</h3><p>Responsive website design.</p></div>
+      <div class="card"><img src="https://media.geeksforgeeks.org/wp-content/uploads/20240522125508/Game-Development-Projects-Ideas-for-Beginners.webp" alt="Project 3"><h3>Project 3</h3><p>Fun game development project.</p></div>
+      <div class="card"><img src="https://i.ytimg.com/vi/l16uBwPBhrs/maxresdefault.jpg" alt="Project 4"><h3>Project 4</h3><p>AI & Machine Learning implementation.</p></div>
+      <div class="card"><img src="https://avatars.mds.yandex.net/i?id=a1d12fcb5dbe0606bb89aac5ac38bb860251019b-5658684-images-thumbs&n=13" alt="Project 5"><h3>Project 5</h3><p>Robotics project with sensors.</p></div>
+      <div class="card"><img src="https://raw.githubusercontent.com/R3DDY97/cloud-server/master/static/pics/cs2.jpg" alt="Project 6"><h3>Project 6</h3><p>Cloud computing & storage app.</p></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer role="contentinfo">
+    <p>B&a</p>
+  </footer>
+
+  <script>
+    // BURGER toggle
+    const burger = document.getElementById('burger');
+    const mobileNav = document.getElementById('mobileNav');
+
+    burger.addEventListener('click', ()=>{
+      const open = mobileNav.classList.toggle('open');
+      burger.classList.toggle('active', open);
+      burger.setAttribute('aria-expanded', String(open));
+      mobileNav.setAttribute('aria-hidden', String(!open));
+    });
+
+    // Закрывать меню по ESC или клику вне панели
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape' && mobileNav.classList.contains('open')){
+        mobileNav.classList.remove('open');
+        burger.classList.remove('active');
+        burger.setAttribute('aria-expanded','false');
+        mobileNav.setAttribute('aria-hidden','true');
+      }
+    });
+
+    document.addEventListener('click', (e)=>{
+      if(!mobileNav.classList.contains('open')) return;
+      const isClickInside = mobileNav.contains(e.target) || burger.contains(e.target);
+      if(!isClickInside){
+        mobileNav.classList.remove('open');
+        burger.classList.remove('active');
+        burger.setAttribute('aria-expanded','false');
+        mobileNav.setAttribute('aria-hidden','true');
+      }
+    });
+  </script>
+
+</body>
+</html>
